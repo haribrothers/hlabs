@@ -1,7 +1,7 @@
 schema: 1
 id: dozzle
 name: Dozzle
-version: '11.5.0'
+version: '11.6.0'
 revision: 1
 tagline: Live logs from every container
 description: |
