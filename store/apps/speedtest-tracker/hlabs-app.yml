@@ -3,7 +3,7 @@
 schema: 1
 id: speedtest-tracker
 name: Speedtest Tracker
-version: '1.15.1'
+version: '1.15.3'
 revision: 1
 tagline: Check your internet speed on a schedule
 description: |
