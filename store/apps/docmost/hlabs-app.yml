@@ -1,7 +1,7 @@
 schema: 1
 id: docmost
 name: Docmost
-version: '0.98.0'
+version: '0.98.1'
 revision: 1
 tagline: A shared space for docs and notes, edited together
 description: |
