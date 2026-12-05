@@ -3,7 +3,7 @@
 schema: 1
 id: tailscale
 name: Tailscale
-version: '1.104.7'
+version: '1.106.4'
 revision: 1
 tagline: Reach your home network from anywhere
 description: |
