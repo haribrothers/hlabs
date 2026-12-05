@@ -1,7 +1,7 @@
 schema: 1
 id: glances
 name: Glances
-version: '4.5.9-full'
+version: '5.0.0-full'
 revision: 1
 tagline: A quick look at how this computer is doing
 description: |
