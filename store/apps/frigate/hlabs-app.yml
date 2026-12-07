@@ -1,7 +1,7 @@
 schema: 1
 id: frigate
 name: Frigate
-version: '0.18.3'
+version: '0.18.4'
 revision: 1
 tagline: Recordings and smart alerts from your security cameras
 description: |
