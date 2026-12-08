@@ -1,7 +1,7 @@
 schema: 1
 id: syncthing
 name: Syncthing
-version: '2.1.7'
+version: '2.2.0'
 revision: 1
 tagline: Keep folders in sync between your devices
 description: |
