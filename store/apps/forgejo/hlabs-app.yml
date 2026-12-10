@@ -2,7 +2,7 @@
 schema: 1
 id: forgejo
 name: Forgejo
-version: '17.0.2'
+version: '17.0.3'
 revision: 1
 tagline: Host your own Git repositories
 description: |
