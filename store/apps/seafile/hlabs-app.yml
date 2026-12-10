@@ -2,7 +2,7 @@
 schema: 1
 id: seafile
 name: Seafile
-version: '13.0.30'
+version: '14.0.12'
 revision: 1
 tagline: Sync and share files with every device
 description: |
