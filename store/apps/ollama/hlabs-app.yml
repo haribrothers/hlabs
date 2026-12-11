@@ -1,7 +1,7 @@
 schema: 1
 id: ollama
 name: Ollama
-version: '0.40.19'
+version: '0.40.22'
 revision: 1
 tagline: Run AI models on this computer
 description: |
