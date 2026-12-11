@@ -1,7 +1,7 @@
 schema: 1
 id: changedetection
 name: changedetection.io
-version: '0.70.4'
+version: '0.71.3'
 revision: 1
 tagline: Get told when a web page changes
 description: |
