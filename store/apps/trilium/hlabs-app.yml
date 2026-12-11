@@ -1,7 +1,7 @@
 schema: 1
 id: trilium
 name: Trilium Notes
-version: '0.107.0'
+version: '0.108.1'
 revision: 1
 tagline: Build your own knowledge base of linked notes
 description: |
