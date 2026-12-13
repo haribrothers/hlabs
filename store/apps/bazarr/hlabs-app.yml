@@ -1,7 +1,7 @@
 schema: 1
 id: bazarr
 name: Bazarr
-version: '1.6.2'
+version: '1.6.3'
 revision: 1
 tagline: Subtitles for your films and shows, found and kept in step
 description: |
