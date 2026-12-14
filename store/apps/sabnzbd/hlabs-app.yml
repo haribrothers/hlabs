@@ -3,7 +3,7 @@
 schema: 1
 id: sabnzbd
 name: SABnzbd
-version: '5.1.3'
+version: '5.2.0'
 revision: 1
 tagline: Download from Usenet into your Downloads folder
 description: |
