@@ -1,7 +1,7 @@
 schema: 1
 id: calibre-web
 name: Calibre-Web
-version: '0.6.27'
+version: '0.6.28'
 revision: 1
 tagline: Read and share your Calibre ebook library in the browser
 description: |
