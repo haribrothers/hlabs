@@ -1,6 +1,6 @@
 services:
   ghostfolio:
-    image: docker.io/ghostfolio/ghostfolio:3.100.0@sha256:1bc2ff4740410dd2c3bdde95738268f4c619cf4eeec491e3967bec18c95130b1
+    image: docker.io/ghostfolio/ghostfolio:3.106.0@sha256:0a1563c364c045fc4fc416a29c2e80c098fc6ab38364e7579f563b6aa680945b
     environment:
       NODE_ENV: production
       HOST: 0.0.0.0
