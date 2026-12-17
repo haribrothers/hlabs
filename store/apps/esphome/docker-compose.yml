@@ -1,6 +1,6 @@
 services:
   esphome:
-    image: docker.io/esphome/esphome:2026.11.1@sha256:e6c7159fbad351a9dde371a3bde2577aeb3588fb3b1c68f8522a02f9a93cb20a
+    image: docker.io/esphome/esphome:2026.12.1@sha256:b6b3e5196f1cf31bd8ea3223e45762b52aaca729a1b3e36284a4b28f21594f3e
     environment:
       ESPHOME_DASHBOARD_USE_PING: 'true'
     volumes:
