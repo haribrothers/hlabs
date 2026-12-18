@@ -1,5 +1,5 @@
 services:
   ollama:
-    image: docker.io/ollama/ollama:0.40.19@sha256:7e8c7ba387b11b09dcce1eff1118b1ab433564ed263434a7730c209f2ee346f4
+    image: docker.io/ollama/ollama:0.40.24@sha256:f9a92abdf334d4b28a0f4549ba42b155382ed8cfb154e9a88411daa61fad8c60
     volumes:
       - ${HLABS_APP_DATA}/models:/root/.ollama
