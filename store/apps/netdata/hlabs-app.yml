@@ -3,7 +3,7 @@
 schema: 1
 id: netdata
 name: Netdata
-version: '2.13.0'
+version: '2.13.1'
 revision: 1
 tagline: Live charts of everything this computer is doing
 description: |
