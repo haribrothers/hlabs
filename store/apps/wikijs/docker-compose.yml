@@ -1,6 +1,6 @@
 services:
   wikijs:
-    image: ghcr.io/requarks/wiki:3.6.1@sha256:bd4819960f2f9d35ef016653b97abf5fc0cd93a941d3baf34d2e79e4c9059169
+    image: ghcr.io/requarks/wiki:3.10.2@sha256:a6b0712436ce9e6c9f74a006442bc30d7cfc68b0697e6633e5b30975724ae23c
     environment:
       DB_TYPE: postgres
       DB_HOST: wikijs-db
