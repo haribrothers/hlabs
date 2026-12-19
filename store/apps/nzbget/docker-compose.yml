@@ -1,6 +1,6 @@
 services:
   nzbget:
-    image: lscr.io/linuxserver/nzbget:26.3.20261127@sha256:c2c2d92d62e6c1c2ed054fc0bbfc9ca3629b38ba7d10714af0031a46ea92e18d
+    image: lscr.io/linuxserver/nzbget:26.3.20261218@sha256:e9e77ee1f651ed67d1b05dac6dbbac0e07ef59d0fde0a18b82f11ca5475bcd47
     environment:
       PUID: ${PUID}
       PGID: ${PGID}
