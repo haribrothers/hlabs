@@ -3,7 +3,7 @@
 schema: 1
 id: filebrowser
 name: FileBrowser Quantum
-version: '2.1.0'
+version: '2.1.1'
 revision: 1
 tagline: A fast file manager in the browser
 description: |
