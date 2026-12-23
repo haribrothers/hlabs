@@ -2,7 +2,7 @@
 schema: 1
 id: kiwix
 name: Kiwix
-version: '3.8.2'
+version: '4.0.0'
 revision: 1
 tagline: Wikipedia and more, offline
 description: |
