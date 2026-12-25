@@ -1,6 +1,6 @@
 services:
   glances:
-    image: docker.io/nicolargo/glances:4.5.9-full@sha256:0b309652e8a4f2e827b823609044b9976b309765517760c0383d2e4f73f756c5
+    image: docker.io/nicolargo/glances:5.0.1-full@sha256:751de3f9e49fa07408f8b13c52001fad08e466570cebcbbe87d7dd435f06c20e
     environment:
       GLANCES_OPT: -w
     volumes:
