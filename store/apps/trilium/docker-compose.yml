@@ -1,6 +1,6 @@
 services:
   trilium:
-    image: docker.io/triliumnext/trilium:v0.107.0@sha256:739ba0f0488f506549f7c21dc9e792decd99382cc759f01d5ec1abba32e87da8
+    image: docker.io/triliumnext/trilium:v0.109.0@sha256:c7552787839c7a4971d11680f414934115b352275dc4731822502fb88e0bdcbd
     environment:
       USER_UID: ${PUID}
       USER_GID: ${PGID}
