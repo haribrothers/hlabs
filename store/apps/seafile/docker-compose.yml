@@ -1,6 +1,6 @@
 services:
   seafile:
-    image: docker.io/seafileltd/seafile-mc:13.0.30@sha256:92df4680b5cbf2cdb0c7257942a9bea42b1c297aad9eab6bbd017e53f1ccfc2f
+    image: docker.io/seafileltd/seafile-mc:14.0.13@sha256:e27e596fd638897c7f3006904c5f5eb9ccee55375b361e90aa66c533df44296f
     environment:
       SEAFILE_MYSQL_DB_HOST: seafile-db
       SEAFILE_MYSQL_DB_PORT: '3306'
