@@ -1,6 +1,6 @@
 services:
   netdata:
-    image: docker.io/netdata/netdata:v2.13.0@sha256:2da5100232978bcae211f78e7fe33a7032d75333b5235412bfab743ed1e0c002
+    image: docker.io/netdata/netdata:v2.13.2@sha256:9ba00e3d37510c04ef2dde9e9a8142a7437a5afffdfd02bd016dfc60f71589cc
     hostname: hlabs
     environment:
       # No usage reports.
