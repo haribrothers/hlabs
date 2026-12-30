@@ -1,7 +1,7 @@
 schema: 1
 id: beszel
 name: Beszel
-version: '0.21.2'
+version: '0.22.0'
 revision: 1
 tagline: Simple monitoring for all your computers
 description: |
