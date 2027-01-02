@@ -24,7 +24,7 @@ All answered on 27 Sep 2026:
 
 | ID | Question | Answer |
 | --- | --- | --- |
-| Q-01 | Apple Developer account and bundle id | Get an account before phase 6; bundle id `dev.hlabs.app` (D-050). Not yet on 21 Nov 2026: phase 6 builds unsigned until the secrets exist (D-139) |
+| Q-01 | Apple Developer account and bundle id | Get an account before phase 6; bundle id `dev.hlabs.app` (D-050). Not yet on 21 Nov 2026: Mac builds are signed without an account until the secrets exist (D-139, D-195) |
 | Q-02 | How Caddy reaches app containers on macOS | Loopback-published ports on every engine (D-049) |
 | Q-03 | Network shares | macOS File Sharing via `sharing` on Mac, Samba container on Linux, separate share password (D-051) |
 | Q-04 | Seed apps for the store | 14 apps (D-048) |

@@ -33,6 +33,8 @@ The last job signs every file (`<file>.sig`), adds `install.sh` with the key wri
 
 Without them the workflow still builds; it just signs less.
 
+Without the Apple certificate, the Mac app gets a signature that needs no account, and people choose **Open Anyway** the first time (D-195). The build checks the signature of the app in the disk image and in the update archive, and fails if it isn't valid: macOS would say that download "is damaged", with no way to open it from System Settings.
+
 | Name | Kind | What it's for |
 | --- | --- | --- |
 | `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | secrets | The hlabs update key: signs updates, every download and `install.sh`. Without it, the release is a draft with no `latest.json`, so nothing updates to it. |

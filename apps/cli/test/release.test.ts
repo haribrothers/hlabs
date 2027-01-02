@@ -2,7 +2,14 @@
 // which update platform, the update manifest (Tauri's format plus hlabsd's sha256, D-118), SHA256SUMS in the format
 // install.sh reads, and the release's text, which says when something isn't signed.
 import { describe, expect, it } from 'vitest';
-import { checksums, fromTag, manifest, platformsOf, releaseText } from '../../../scripts/release-lib';
+import {
+  checksums,
+  fromTag,
+  macSigningIdentity,
+  manifest,
+  platformsOf,
+  releaseText,
+} from '../../../scripts/release-lib';
 
 describe('release (D-146)', () => {
   it('reads the version and channel from the tag', () => {
@@ -64,5 +71,20 @@ describe('release (D-146)', () => {
     expect(signed).toContain('by the hlabs update key');
     expect(signed).not.toContain('Not signed');
     expect(signed).not.toContain('Open Anyway');
+  });
+});
+
+describe('US-INST-03 · Who signs the Mac app (D-195)', () => {
+  it('signs without an account when there’s no Apple certificate, so macOS doesn’t call hlabs damaged', () => {
+    expect(macSigningIdentity({})).toBe('-');
+    // A secret that isn't set reaches the build as an empty string.
+    expect(macSigningIdentity({ APPLE_CERTIFICATE: '', APPLE_SIGNING_IDENTITY: '' })).toBe('-');
+  });
+
+  it('leaves it to the Apple certificate when there is one', () => {
+    const identity = 'Developer ID Application: hlabs (ABCDE12345)';
+    expect(macSigningIdentity({ APPLE_CERTIFICATE: 'cert', APPLE_SIGNING_IDENTITY: identity })).toBe(identity);
+    expect(macSigningIdentity({ APPLE_SIGNING_IDENTITY: identity })).toBe(identity);
+    expect(macSigningIdentity({ APPLE_CERTIFICATE: 'cert' })).toBeUndefined();
   });
 });

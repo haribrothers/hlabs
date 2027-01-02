@@ -257,7 +257,7 @@ In builds since 0.7.0-beta.1 (`SHIPPED_PHASE = 7`, D-191), before "Done when" is
 
 ## Phase 6 · Distribution
 
-- [ ] US-INST-03 · Install hlabs from the disk image (built; waits for signing and notarizing, D-139)
+- [ ] US-INST-03 · Install hlabs from the disk image (built; waits for signing and notarizing by Apple, D-139; signed without an account until then, D-195)
 - [x] US-INST-04 · Launching from outside Applications
 - [x] US-INST-21 · Choose what to keep when uninstalling
 - [x] US-INST-22 · Uninstall removes hlabs cleanly
