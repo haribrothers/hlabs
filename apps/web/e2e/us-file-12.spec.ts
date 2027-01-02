@@ -1,6 +1,6 @@
 // US-FILE-12 · Disconnect or recover a network drive (main instance, admin, the pretend NAS): offline it says "Can't
 // reach", Try again brings it back once the NAS is on, and Disconnect forgets it.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './serial';
 import { MAIN_URL } from './instances';
 
 test.afterEach(async ({ request }) => {

@@ -1,7 +1,7 @@
 // US-APP-24 and US-APP-25 · Reinstall a broken app, for real (phase 4 follow-ups "Done when"; main instance, serial). A
 // tiny test app (fixtures/crash-demo) is installed, then its containers and image are removed by hand. hlabs notices it
 // stopped working (US-APP-26); from its Logs, Reinstall… and Reinstall bring it back running. Uninstalled afterwards.
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Page } from './serial';
 import { execFileSync } from 'node:child_process';
 import { cpSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -97,10 +97,6 @@ test('US-APP-24 a broken app whose containers and image were removed is reinstal
     .toString()
     .trim();
   expect(back).not.toBe('');
-  // On Linux, Docker adding the app's network changes this computer's network, and Chrome then drops what's loading
-  // (ERR_NETWORK_CHANGED): load Home again until it's there.
-  await expect(async () => {
-    await page.goto('/');
-    await expect(page.getByRole('button', { name: 'Open Crash demo', exact: true })).toBeVisible({ timeout: 10_000 });
-  }).toPass({ timeout: 60_000 });
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Open Crash demo', exact: true })).toBeVisible({ timeout: 10_000 });
 });

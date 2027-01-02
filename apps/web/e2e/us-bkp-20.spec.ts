@@ -1,7 +1,7 @@
 // Phase 5 "Done when" (US-BKP-05, US-BKP-19…21) with the real engine and restic: Vaultwarden and Paperless-ngx
 // install, a backup copies them to the pretend NAS, their data is wiped, and a restore brings it back with both
 // apps running again. Serial: it installs real apps and changes the pretend NAS.
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Page } from './serial';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

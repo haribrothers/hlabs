@@ -1,6 +1,6 @@
 // US-APP-17 · Folder access, for real (serial): the Permissions tab's intro, "+ Give access to a folder" through the
 // folder picker and a mode, saved with a restart; the folder is mounted at /mnt/hlabs/<name>.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './serial';
 import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { ID, installAndOpen, savedToast, trpc, useSettingsDemo } from './app-settings';

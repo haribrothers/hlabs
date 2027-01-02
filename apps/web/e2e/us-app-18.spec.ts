@@ -1,6 +1,6 @@
 // US-APP-18 · Network access, for real (serial): "Reach the internet" off and saved restarts the app on an internal
 // network behind the forwarding sidecar (D-049, D-165); it's still running and served, and its network is internal.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './serial';
 import { execFileSync } from 'node:child_process';
 import { appState, installAndOpen, savedToast, useSettingsDemo } from './app-settings';
 

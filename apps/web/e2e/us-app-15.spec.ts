@@ -1,6 +1,6 @@
 // US-APP-15 · Change web address and port, for real (serial): a taken address is refused inline; a new address and
 // port are saved, the toast shows the new address with Copy, and apps.get gives them.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './serial';
 import { appState, installAndOpen, savedToast, useSettingsDemo } from './app-settings';
 
 useSettingsDemo();

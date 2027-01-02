@@ -1,7 +1,7 @@
 // US-SYS-12 · Manage data location and drives (main instance, admin, the pretend NAS): where data lives; "+ Connect a
 // drive" opens the NetworkDrives dialog; a drive going offline and coming back shows without a reload; Disconnect names
 // the apps that will stop and leaves the drive offline.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './serial';
 import { MAIN_URL } from './instances';
 
 test.afterEach(async ({ request }) => {

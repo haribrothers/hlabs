@@ -1,6 +1,6 @@
 // US-STATE-10 · Recover automatically when the engine comes back (main instance; serial project). The daemon reports
 // its engine stopped, then back as if started outside hlabs, through a dev-only route.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './serial';
 import { MAIN_URL } from './instances';
 
 test.afterEach(async ({ request }) => {

@@ -1,6 +1,6 @@
 // US-FILE-11 · Connect an SMB or NFS drive (main instance, admin, the pretend NAS of HLABS_DEV_FAKE_NAS): the drive
 // found on the network, a share chosen, a wrong password said in the dialog, then connected and open in Files.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './serial';
 import { MAIN_URL } from './instances';
 
 test.afterEach(async ({ request }) => {

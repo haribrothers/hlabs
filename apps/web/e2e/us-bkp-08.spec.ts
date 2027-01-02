@@ -1,7 +1,7 @@
 // US-BKP-08…11 with the real restic (main instance, admin, the pretend NAS): add the NAS's Backups share as a
 // destination (Test connection, the six-word password), back up now, see the run, then remove the destination. Runs in
 // the serial project: it changes the instance's backups and the pretend NAS.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './serial';
 import { addNasDestination, cleanBackups } from './backups';
 
 test('US-BKP-08 a network drive as a destination: test, add, back up now, remove', async ({ page, request }) => {

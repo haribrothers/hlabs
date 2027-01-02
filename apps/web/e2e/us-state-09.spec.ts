@@ -1,7 +1,7 @@
 // US-STATE-09 · Start the engine from the banner (main instance, admin, desktop; serial project). The daemon reports
 // its engine stopped through a dev-only route; its pretend engine control "starts" it again, without touching the
 // real one.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './serial';
 import { MAIN_URL } from './instances';
 
 const ID = 'start-demo';

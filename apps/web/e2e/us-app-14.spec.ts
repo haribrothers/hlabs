@@ -1,6 +1,6 @@
 // US-APP-14 · Secrets, for real (serial): masked with a "secret" badge, revealed on request (audited) and hidden again;
 // a generated one is read only; hidden settings wait for "Show advanced".
-import { expect, test } from '@playwright/test';
+import { expect, test } from './serial';
 import { installAndOpen, useSettingsDemo } from './app-settings';
 
 useSettingsDemo();

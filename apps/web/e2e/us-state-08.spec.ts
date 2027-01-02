@@ -1,7 +1,7 @@
 // US-STATE-08 · Grey out Home when the engine has stopped (main instance, admin, desktop). The daemon reports its
 // engine as stopped through a dev-only route, without touching the real one; runs in the serial project, since every
 // app is offline meanwhile.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './serial';
 import { MAIN_URL } from './instances';
 
 const ID = 'offline-demo';
