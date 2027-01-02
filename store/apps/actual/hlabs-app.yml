@@ -7,6 +7,13 @@ tagline: Budget your money, envelope by envelope
 description: |
   Give every pound a job: plan your budget by category, record spending and see where your money goes.
   Syncs between devices; the first visit asks you to set a server password.
+releaseNotes: |
+  What changes in 27.1.0:
+
+  - **Update Actual on all your devices before you create a new encryption key.** Older versions can't open a budget that uses one. Keys you already have keep working.
+  - The new sidebar with account groups is now the only one.
+  - Budgets move to faster storage in your browser the first time you open them.
+  - New: import transactions from Excel files, and the Sankey and Monte Carlo reports are there for everyone.
 category: finance
 developer: { name: Actual Budget, url: https://actualbudget.org }
 source: https://github.com/actualbudget/actual
