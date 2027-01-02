@@ -7,6 +7,13 @@ tagline: Your music collection, streamed anywhere
 description: |
   Listen to the music on your drives in the browser or in any Subsonic app on your phone, with
   playlists, favourites and your own scrobbles. The first visit sets up your admin account.
+releaseNotes: |
+  What changes in 0.66.0:
+
+  - **You can't go back to an older version** without restoring a backup: the first start converts the database.
+  - Fixes security problems, two of them serious.
+  - Recently Added now goes by when Navidrome found an album, not by the age of its files.
+  - Run a full scan afterwards to get every fix.
 category: media
 developer: { name: Navidrome, url: https://www.navidrome.org }
 source: https://github.com/navidrome/navidrome

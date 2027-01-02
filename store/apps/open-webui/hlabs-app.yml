@@ -8,6 +8,13 @@ description: |
   A chat app for AI models, like the big assistants but private. Use models from Ollama on this computer
   so nothing leaves the house, or add an API key for a hosted model. The first account you create is
   the admin.
+releaseNotes: |
+  What changes in 0.14.3:
+
+  - **Memories saved in a shared folder become visible to everyone who can open that folder.** They were private until now, so delete any you don't want to share before you update.
+  - **Have a backup first.** The first start changes the database, and Open WebUI recommends one.
+  - Everyone signs in again.
+  - Includes security fixes.
 category: ai
 developer: { name: Open WebUI, url: https://openwebui.com }
 source: https://github.com/open-webui/open-webui
