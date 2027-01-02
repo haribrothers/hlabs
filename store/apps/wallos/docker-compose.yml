@@ -1,6 +1,6 @@
 services:
   wallos:
-    image: docker.io/bellamy/wallos:6.3.0@sha256:7631e24810dde35deccc5ab95629c9b264de59a1c97e1c28ae36dc07df854c72
+    image: docker.io/bellamy/wallos:6.4.0@sha256:b467ab4f63a5be03083776cac69f576efa04cea0ee2a478c54cce364deaa7e95
     volumes:
       - ${HLABS_APP_DATA}/db:/var/www/html/db
       - ${HLABS_APP_DATA}/logos:/var/www/html/images/uploads/logos

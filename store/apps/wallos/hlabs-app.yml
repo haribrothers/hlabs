@@ -1,12 +1,20 @@
 schema: 1
 id: wallos
 name: Wallos
-version: '6.3.0'
+version: '6.4.0'
 revision: 1
 tagline: Keep an eye on your subscriptions
 description: |
   List the subscriptions you pay for, see what they cost each month and get a reminder before each one
   renews. Create your account on the first visit.
+releaseNotes: |
+  What changes in 6.4.0:
+
+  - **Update soon.** Older versions could let someone take over accounts.
+  - If people you don't trust could open Wallos, change its passwords and API keys, and the mail and notification passwords saved in it.
+  - Anyone who chose "Stay logged in" signs in again.
+  - If several people use Pushover, each should check their Pushover settings: saving them used to overwrite everyone's.
+  - New: move and hide the dashboard's widgets.
 category: finance
 developer: { name: Miguel Ribeiro, url: https://wallosapp.com }
 source: https://github.com/ellite/Wallos
