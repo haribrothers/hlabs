@@ -2,13 +2,8 @@ services:
   kiwix:
     image: ghcr.io/kiwix/kiwix-serve:4.0.0@sha256:7fb50a2b81e5806c63393c51d5777c71f18611b099ce90695e5cb973447a4ee3
     user: ${PUID}:${PGID}
-    entrypoint:
-      - /bin/sh
-      - -c
-      - |
-        cd /data
-        printf '%s\n' '<library version="20110515"></library>' > library.xml
-        for z in *.zim; do [ -f "$$z" ] && kiwix-manage library.xml add "$$z"; done
-        exec kiwix-serve --port=8080 --library --monitorLibrary library.xml
+    # Serves every .zim file in its folder, found at each start; files it can't read are skipped, and it starts with none.
+    entrypoint: [kiwix-serve]
+    command: [--port=8080, /data]
     volumes:
       - ${HLABS_FOLDER_CONTENT}:/data

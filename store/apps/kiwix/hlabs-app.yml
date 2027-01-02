@@ -1,4 +1,4 @@
-# Each start rebuilds its library from the .zim files in its folder, so it also starts with none.
+# Each start finds the .zim files in its folder, so it also starts with none.
 schema: 1
 id: kiwix
 name: Kiwix
@@ -9,6 +9,11 @@ description: |
   Read Wikipedia, Wiktionary, Stack Exchange, TED talks and thousands of books without the internet. Put
   .zim files from library.kiwix.org in its folder and restart the app to add them. Full English Wikipedia
   is about 100 GB; smaller editions start at a few hundred megabytes.
+releaseNotes: |
+  What changes in 4.0.0:
+
+  - Kiwix also finds .zim files in folders inside its folder.
+  - The `library.xml` file in its folder isn't used any more. You can delete it.
 category: other
 developer: { name: Kiwix, url: https://kiwix.org }
 source: https://github.com/kiwix/kiwix-tools
