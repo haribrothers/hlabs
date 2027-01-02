@@ -17,6 +17,7 @@ apps/web/e2e/.auth/
 
 .e2e-data/
 .matrix-data/
+.matrix-store/
 .e2e-data-first-run/
 .e2e-data-first-run-*/
 .e2e-data-docs/

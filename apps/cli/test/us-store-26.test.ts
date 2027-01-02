@@ -1,5 +1,5 @@
 // US-STORE-26 · Test only the apps a change touches. Which apps store.yml installs (scripts/store-select-lib.ts), and
-// what it reports after (the install rate, an issue per failing app). The installs themselves are store-matrix.ts's,
+// what it reports after (the install rate, an issue per failing app, closed when it passes again). The installs themselves are store-matrix.ts's,
 // run by store.yml with real Docker.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -11,8 +11,13 @@ import {
   dailySample,
   fileIssues,
   forPullRequest,
+  isRegistryTrouble,
   issueTitle,
+  LOW_PORT_OFFSET,
+  moveLowPorts,
+  PULL_WAITS_MS,
   report,
+  SHARED_ISSUES,
   shards,
   SMOKE_SET,
   touchesInstallPath,
@@ -118,6 +123,7 @@ describe('US-STORE-26', () => {
       expect(r.passed).toEqual(['gitea', 'jellyfin']);
       expect(r.failed.map((f) => f.id)).toEqual(['immich', 'mealie']);
       expect(r.failed[1]!.problem).toContain('no result');
+      expect(r.failed.map((f) => f.cause)).toEqual(['app', 'runner']);
       expect(r.rate).toBe(0.5);
       expect(r.markdown).toContain('Install rate: 2 of 4 apps (50.0 %)**, target ≥ 98 % ✗');
       expect(r.markdown).toContain('| immich | install failed: {"step":"health"} |');
@@ -130,34 +136,145 @@ describe('US-STORE-26', () => {
       expect(all.markdown).toContain('99 of 100 apps (99.0 %)**, target ≥ 98 % ✓');
     });
 
-    it('opens an issue naming a failing app, or updates the one already open', () => {
+    /** Issues as GitHub has them, and what was done to them. */
+    function issues(...open: Array<{ number: number; title: string }>) {
       const calls: string[] = [];
+      const bodies: string[] = [];
+      const note = (call: string, body: string) => {
+        calls.push(call);
+        bodies.push(body);
+      };
       const api: IssueApi = {
         listOpen: (label) => {
-          calls.push(`list ${label}`);
-          return [
-            { number: 41, title: issueTitle('immich') },
-            { number: 7, title: 'Something else' },
-          ];
+          expect(label).toBe('store-matrix');
+          return open;
         },
-        create: (title, body, label) => calls.push(`create ${label} ${title} :: ${body.split('\n')[0]}`),
-        comment: (number, body) => calls.push(`comment #${number} :: ${body.split('\n')[0]}`),
+        create: (title, body, label) => note(`create ${label} ${title}`, body),
+        comment: (number, body) => note(`comment #${number}`, body),
+        close: (number, comment) => note(`close #${number}`, comment),
       };
+      return { api, calls, bodies };
+    }
+    const RUN = 'https://github.com/o/r/actions/runs/1';
+
+    it('opens an issue naming a failing app, or updates the one already open', () => {
+      const { api, calls, bodies } = issues(
+        { number: 41, title: issueTitle('immich') },
+        { number: 7, title: 'Something else' },
+      );
       const done = fileIssues(
-        [
-          { id: 'immich', problem: 'opened with 500' },
-          { id: 'mealie', problem: 'timed out: mealie installed' },
-        ],
+        {
+          passed: [],
+          failed: [
+            { id: 'immich', problem: 'opened with 500', cause: 'app' },
+            { id: 'mealie', problem: 'timed out: mealie installed', cause: 'app' },
+          ],
+        },
         api,
         DAY,
-        'https://github.com/o/r/actions/runs/1',
+        RUN,
       );
-      expect(calls).toEqual([
-        'list store-matrix',
-        "comment #41 :: The nightly store matrix couldn't install, open, restart or uninstall **immich** on 2026-11-22.",
-        "create store-matrix Store matrix: mealie doesn't install :: The nightly store matrix couldn't install, open, restart or uninstall **mealie** on 2026-11-22.",
-      ]);
+      expect(calls).toEqual(['comment #41', "create store-matrix Store matrix: mealie doesn't install"]);
+      expect(bodies[0]).toContain("couldn't install, open, restart or uninstall **immich** on 2026-11-22.");
+      expect(bodies[1]).toContain('timed out: mealie installed');
+      expect(bodies[1]).toContain(RUN);
       expect(done).toEqual(['#41 immich (updated)', 'mealie (opened)']);
+    });
+
+    it("closes an app's issue when a later run passes it, and no other", () => {
+      const { api, calls, bodies } = issues(
+        { number: 41, title: issueTitle('immich') },
+        { number: 42, title: issueTitle('mealie') },
+        { number: 43, title: issueTitle('not-in-this-run') },
+        { number: 7, title: 'Something else' },
+      );
+      const done = fileIssues(
+        { passed: ['gitea', 'immich'], failed: [{ id: 'mealie', problem: 'boom', cause: 'app' }] },
+        api,
+        DAY,
+        RUN,
+      );
+      expect(calls).toEqual(['comment #42', 'close #41']);
+      expect(bodies[1]).toBe(`The nightly store matrix passed **immich** on 2026-11-22.\n\nRun: ${RUN}`);
+      expect(done).toEqual(['#42 mealie (updated)', '#41 immich (closed)']);
+    });
+
+    it("reports a registry or runner problem once, without blaming the apps, and closes it when it's gone", () => {
+      const { failed, passed, rate } = report(
+        ['emby', 'gitea', 'plex', 'tautulli'],
+        [
+          { id: 'emby', problem: 'images not downloaded: retry-after', cause: 'registry', seconds: 900 },
+          { id: 'gitea', problem: null, seconds: 60 },
+          { id: 'plex', problem: 'images not downloaded: TLS handshake timeout', cause: 'registry', seconds: 900 },
+        ],
+      );
+      // They weren't tested, so they still count against the install rate.
+      expect(rate).toBe(0.25);
+
+      const first = issues({ number: 50, title: issueTitle('plex') });
+      fileIssues({ passed, failed }, first.api, DAY, RUN);
+      expect(first.calls).toEqual([
+        `create store-matrix ${SHARED_ISSUES.registry.title}`,
+        `create store-matrix ${SHARED_ISSUES.runner.title}`,
+      ]);
+      expect(first.bodies[0]).toContain('- **emby**: images not downloaded: retry-after');
+      expect(first.bodies[0]).toContain('- **plex**: images not downloaded: TLS handshake timeout');
+      expect(first.bodies[1]).toContain('- **tautulli**: no result');
+
+      const next = issues(
+        { number: 51, title: SHARED_ISSUES.registry.title },
+        { number: 52, title: SHARED_ISSUES.runner.title },
+      );
+      fileIssues({ passed, failed: failed.filter((f) => f.cause === 'registry') }, next.api, DAY, RUN);
+      expect(next.calls).toEqual(['comment #51', 'close #52']);
+    });
+  });
+
+  describe("an app doesn't fail for what isn't its own", () => {
+    it('waits longer each time a pull fails, for about 15 minutes', () => {
+      expect(PULL_WAITS_MS).toEqual([...PULL_WAITS_MS].sort((a, b) => a - b));
+      expect(PULL_WAITS_MS.reduce((a, b) => a + b)).toBe(15 * 60_000);
+    });
+
+    it('tells a registry that is busy or out of reach from an image that is not there', () => {
+      for (const message of [
+        'error from registry: retry-after: 515.166µs, allowed: 44000/minute',
+        'toomanyrequests: You have reached your unauthenticated pull rate limit.',
+        'Get "https://lscr.io/v2/": net/http: TLS handshake timeout',
+        'Get "https://ghcr.io/v2/": context deadline exceeded (Client.Timeout exceeded while awaiting headers)',
+        'dial tcp: lookup lscr.io on 127.0.0.53:53: no such host',
+        'read tcp 10.1.0.4:5000->1.2.3.4:443: read: connection reset by peer',
+        'failed to do request: Head "https://ghcr.io/v2/a/b/manifests/1": EOF',
+        'received unexpected HTTP status: 502 Bad Gateway',
+        'unexpected status from GET request to https://lscr.io/v2/: 520 <none>',
+        'spawnSync docker ETIMEDOUT',
+      ]) {
+        expect(isRegistryTrouble(message), message).toBe(true);
+      }
+      for (const message of [
+        'manifest for gitea/gitea:0.0.0 not found: manifest unknown: manifest unknown',
+        'pull access denied for a/b, repository does not exist or may require docker login',
+        'error from registry: unauthorized',
+        'no matching manifest for linux/arm64/v8 in the manifest list entries',
+        'unexpected status from HEAD request to https://ghcr.io/v2/a/b/manifests/1: 403 Forbidden',
+      ]) {
+        expect(isRegistryTrouble(message), message).toBe(false);
+      }
+    });
+
+    it("moves the store's raw ports below 1024 up, and changes nothing else", () => {
+      type Manifest = { ports?: Array<{ host?: number }> };
+      const moved: string[] = [];
+      for (const id of STORE) {
+        const text = readFileSync(join(ROOT, 'store/apps', id, 'hlabs-app.yml'), 'utf8');
+        const before = parse(text) as Manifest;
+        const after = parse(moveLowPorts(text)) as Manifest;
+        const expected = structuredClone(before);
+        for (const port of expected.ports ?? []) if (port.host && port.host < 1024) port.host += LOW_PORT_OFFSET;
+        expect(after, id).toEqual(expected);
+        if (moveLowPorts(text) !== text) moved.push(id);
+      }
+      expect(moved).toEqual(expect.arrayContaining(['adguard-home', 'pi-hole']));
     });
   });
 
@@ -194,6 +311,9 @@ describe('US-STORE-26', () => {
     expect(runs('matrix')).toContain(
       'node scripts/store-matrix.ts --results .matrix-results/${{ strategy.job-index }}.json --prune-images ${{ matrix.shard }}',
     );
+
+    // The matrix moves low ports itself: freeing port 53 on the runner failed all five of its apps when it couldn't.
+    expect(runs('matrix')).not.toContain('systemd-resolved');
 
     const report = yml.jobs.report!;
     expect(report.needs).toEqual(['apps', 'matrix']);

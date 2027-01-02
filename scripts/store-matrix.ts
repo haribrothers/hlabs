@@ -8,16 +8,20 @@
 //   --prune-images     CI only: after each app, remove every unused image on the machine, so a runner with several
 //                      apps doesn't fill its disk
 //
+// The daemon gets a copy of the store (.matrix-store) where raw ports below 1024 are moved up (moveLowPorts): whatever
+// holds port 53 on this machine is no reason for AdGuard Home or Pi-hole to fail.
+//
 // CI has no mDNS, so "opens at" is checked by asking Caddy for the app's name directly (TLS SNI and Host
 // <app>.hlabs.local, checked against hlabs's own CA), which is what a browser that resolves the name gets.
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { request } from 'node:https';
 import { join, resolve } from 'node:path';
-import type { MatrixResult } from './store-select-lib.ts';
+import { isRegistryTrouble, moveLowPorts, PULL_WAITS_MS, type MatrixResult } from './store-select-lib.ts';
 
 const REPO = resolve(import.meta.dirname, '..');
 const DATA_DIR = resolve(REPO, '.matrix-data');
+const STORE_DIR = resolve(REPO, '.matrix-store');
 const DAEMON_PORT = 7674;
 const PORTS = {
   https: Number(process.env.MATRIX_HTTPS_PORT ?? 9443),
@@ -72,6 +76,19 @@ async function until<T>(what: string, ms: number, check: () => Promise<T | undef
   }
 }
 
+/** The matrix's own copy of the store, with its low raw ports moved up. */
+function copyStore(): void {
+  rmSync(STORE_DIR, { recursive: true, force: true });
+  cpSync(join(REPO, 'store'), STORE_DIR, { recursive: true });
+  for (const id of readdirSync(join(STORE_DIR, 'apps'))) {
+    const file = join(STORE_DIR, 'apps', id, 'hlabs-app.yml');
+    if (!existsSync(file)) continue;
+    const manifest = readFileSync(file, 'utf8');
+    const moved = moveLowPorts(manifest);
+    if (moved !== manifest) writeFileSync(file, moved);
+  }
+}
+
 function startDaemon(): ChildProcess {
   rmSync(DATA_DIR, { recursive: true, force: true });
   const child = spawn('pnpm', ['--filter', '@hlabs/daemon', 'exec', 'tsx', 'src/main.ts'], {
@@ -82,6 +99,7 @@ function startDaemon(): ChildProcess {
       NODE_ENV: 'development',
       HLABS_PORT: String(DAEMON_PORT),
       HLABS_DATA_DIR: DATA_DIR,
+      HLABS_STORE_DIR: STORE_DIR,
       HLABS_DASHBOARD_URL: DAEMON,
       HLABS_PROXY: 'caddy',
       HLABS_MDNS: '0',
@@ -163,6 +181,20 @@ function containerLogs(appId: string): string {
   }
 }
 
+/** Pulls the app's images with the docker CLI: what the registry said when it didn't work, or null. */
+function pullImages(appId: string): string | null {
+  const compose = readFileSync(join(STORE_DIR, 'apps', appId, 'docker-compose.yml'), 'utf8');
+  for (const [, image] of compose.matchAll(/^\s+image:\s*['"]?([^\s'"]+)/gm)) {
+    try {
+      execFileSync('docker', ['pull', '--quiet', image!], { stdio: ['ignore', 'ignore', 'pipe'], timeout: INSTALL_MS });
+    } catch (err) {
+      const { stderr, message } = err as { stderr?: Buffer; message: string };
+      return `${image}: ${stderr?.toString().trim() || message}`;
+    }
+  }
+  return null;
+}
+
 const openApp = (appId: string) => openHost(`${appId}.hlabs.local`);
 
 async function appState(appId: string) {
@@ -170,8 +202,10 @@ async function appState(appId: string) {
   return res.result?.data ?? null;
 }
 
+type Failure = string | { problem: string; cause: 'registry' };
+
 /** One app through its whole life; returns what went wrong, or null. */
-async function run(appId: string): Promise<string | null> {
+async function run(appId: string): Promise<Failure | null> {
   const details = await query<{ app: unknown } & StoreDetails>('store.getApp', { appId });
   if (!details.result) return `not in the store: ${JSON.stringify(details.error)}`;
   const d = details.result.data;
@@ -194,11 +228,22 @@ async function run(appId: string): Promise<string | null> {
       return s && (s.state === 'running' || s.state === 'install_failed') ? s : undefined;
     });
   let installed = await settled();
-  // A registry that refuses for a moment (lscr.io's rate limit, with ~100 runners pulling at once) isn't the app's
-  // fault: Try again once, as a person would, after a pause.
-  if (installed.state === 'install_failed' && (installed.stateDetail as { step?: string } | null)?.step === 'pull') {
-    log(appId, 'pull failed; trying again in 60 s');
-    await sleep(60_000);
+  const pullFailed = () =>
+    installed.state === 'install_failed' && (installed.stateDetail as { step?: string } | null)?.step === 'pull';
+  // A registry that's busy or out of reach (lscr.io limits everyone's downloads together) isn't the app's fault: wait
+  // longer each time, at slightly different times on each runner, and try again once the images come through.
+  let refused: string | null = null;
+  for (const wait of PULL_WAITS_MS) {
+    if (!pullFailed()) break;
+    const ms = Math.round(wait * (1 + Math.random() / 4));
+    log(appId, `pull failed; trying again in ${Math.round(ms / 1000)} s`);
+    await sleep(ms);
+    refused = pullImages(appId);
+    if (refused && !isRegistryTrouble(refused)) return `install failed: ${refused}`;
+    if (refused) {
+      log(appId, refused);
+      continue;
+    }
     const retry = await mutate('apps.retryInstall', { appId });
     if (retry.error) return `retry refused: ${JSON.stringify(retry.error)}`;
     await until(`${appId} installing again`, 30_000, async () =>
@@ -206,6 +251,7 @@ async function run(appId: string): Promise<string | null> {
     );
     installed = await settled();
   }
+  if (pullFailed() && refused) return { problem: `images not downloaded: ${refused}`, cause: 'registry' };
   if (installed.state !== 'running') {
     say(containerLogs(appId));
     return `install failed: ${JSON.stringify(installed.stateDetail)}`;
@@ -255,6 +301,7 @@ async function main() {
   const unknown = ids.filter((id) => !all.includes(id));
   if (unknown.length) throw new Error(`not in store/apps: ${unknown.join(', ')}`);
 
+  copyStore();
   const daemon = startDaemon();
   const stop = () => {
     try {
@@ -284,8 +331,9 @@ async function main() {
 
     for (const id of ids) {
       const started = Date.now();
-      const problem = await run(id).catch((err: unknown) => (err instanceof Error ? err.message : String(err)));
-      results.push({ id, problem, seconds: Math.round((Date.now() - started) / 1000) });
+      const failure = await run(id).catch((err: unknown) => (err instanceof Error ? err.message : String(err)));
+      const { problem, ...cause } = typeof failure === 'object' && failure ? failure : { problem: failure };
+      results.push({ id, problem, ...cause, seconds: Math.round((Date.now() - started) / 1000) });
       log(id, problem ? `FAILED: ${problem}` : 'ok');
       if (problem) {
         // Leave nothing behind for the next app.

@@ -47,7 +47,7 @@ An app's images follow its version when their tag is the version (with or withou
 
 ## Install it for real
 
-`pnpm store:matrix <id> [<id>…]` installs each app with its defaults, opens it through Caddy at `https://<id>.hlabs.local`, restarts it and uninstalls it with its data. It needs Docker and `pnpm fetch-binaries`. It starts its own daemon (data in `.matrix-data`, daemon port 7674, Caddy on 9443 and 9080, containers named `hlabs-matrix-…`), so it never touches a hlabs you're running. With no ids it does every app, which takes a long time.
+`pnpm store:matrix <id> [<id>…]` installs each app with its defaults, opens it through Caddy at `https://<id>.hlabs.local`, restarts it and uninstalls it with its data. It needs Docker and `pnpm fetch-binaries`. It starts its own daemon (data in `.matrix-data`, daemon port 7674, Caddy on 9443 and 9080, containers named `hlabs-matrix-…`), so it never touches a hlabs you're running. It works from a copy of the store (`.matrix-store`) where raw ports below 1024 are 20000 higher, so AdGuard Home and Pi-hole install even when something on the machine already uses port 53; check that port by hand if you change it. When a download fails because the registry is busy or out of reach, it tries again for about 15 minutes. With no ids it does every app, which takes a long time.
 
 - `--results <file>` also writes each app's result as JSON.
 - `--prune-images` removes every unused image on the machine after each app. It's for CI runners and for a VM that only runs the matrix; don't use it on your own computer. Without it the matrix keeps every image it pulls, and a full run's come to more than 30 GB.
@@ -63,4 +63,4 @@ An app's images follow its version when their tag is the version (with or withou
 | Every night | every app, five to a runner |
 | By hand (Run workflow) | the ids you give, or every app |
 
-Afterwards, the run's summary shows the install rate (the store's target is 98 % or more) and what failed. The nightly run also opens an issue labelled `store-matrix` for each app that fails, or adds a comment to the one already open for it. Close the issue when the app passes again.
+Afterwards, the run's summary shows the install rate (the store's target is 98 % or more) and what failed. The nightly run also opens an issue labelled `store-matrix` for each app that fails, or adds a comment to the one already open for it, and closes it when the app passes again. Apps whose images couldn't be downloaded because of the registry share one issue, as do apps whose runner stopped before reporting: neither says anything about the app. They still count against the install rate.
