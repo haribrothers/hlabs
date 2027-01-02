@@ -6,7 +6,16 @@ import { hlabsCodeOf, type HlabsEvent } from '@hlabs/api';
 import { auditLog, jobs as jobsTable, type HlabsDb } from '@hlabs/db';
 import { ulid } from '@hlabs/shared';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readlinkSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readlinkSync,
+  statSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
@@ -14,6 +23,7 @@ import {
   applyHeadless,
   currentVersion,
   headlessPlatform,
+  openVersion,
   pointCurrent,
   readMarker,
   SWITCH_BACK_AFTER_MS,
@@ -227,6 +237,34 @@ describe('US-SYS-23 · Update hlabs', () => {
       expect(switchBackIfStale(root)).toBe('none');
     });
 
+    it("everyone on the server can read and run an installed version, whatever the service's umask", () => {
+      const root = installRoot();
+      const at = (...path: string[]) => join(root, '1.5.0', ...path);
+      mkdirSync(at('bin'), { recursive: true });
+      writeFileSync(at('bin', 'hlabs'), 'command');
+      writeFileSync(at('hlabsd.mjs'), 'daemon');
+      const outside = join(tempDir('outside-'), 'private');
+      writeFileSync(outside, 'not hlabs');
+      symlinkSync(outside, at('link'));
+      // What an update unpacks under the service's umask, 0027.
+      for (const [path, mode] of [
+        [at('bin', 'hlabs'), 0o750],
+        [at('hlabsd.mjs'), 0o640],
+        [at('bin'), 0o750],
+        [at(), 0o750],
+        [outside, 0o600],
+      ] as const)
+        chmodSync(path, mode);
+
+      openVersion(root, '1.5.0');
+      const mode = (path: string) => statSync(path).mode & 0o777;
+      expect(mode(at())).toBe(0o755);
+      expect(mode(at('bin'))).toBe(0o755);
+      expect(mode(at('bin', 'hlabs'))).toBe(0o755);
+      expect(mode(at('hlabsd.mjs'))).toBe(0o644);
+      expect(mode(outside)).toBe(0o600);
+    });
+
     it('"Update now" applies it, tells every page it is updating and restarts; the new version keeps its switch', async () => {
       const root = installRoot();
       const r = release();
@@ -248,7 +286,9 @@ describe('US-SYS-23 · Update hlabs', () => {
       await waitFor(() => host.restarts === 1);
       expect(events).toContainEqual(expect.objectContaining({ type: 'system.status', data: { state: 'updating' } }));
       expect(currentVersion(root)).toBe('1.5.0');
-      // systemd stops 1.4.0 and starts 1.5.0, which gets ready: the switch is confirmed and the job settled.
+      // systemd stops 1.4.0 and starts 1.5.0, which gets ready: the switch is confirmed and the job settled. 1.5.0 also
+      // opens its own files, as the version that unpacked them may have left them private.
+      chmodSync(join(root, '1.5.0'), 0o750);
       await d.close();
       closers.splice(closers.indexOf(d.close), 1);
       const next = await daemonWithAdmin(
@@ -257,6 +297,7 @@ describe('US-SYS-23 · Update hlabs', () => {
         { updateSource: source, headlessHost: host },
       );
       expect(readMarker(root)).toBeNull();
+      expect(statSync(join(root, '1.5.0')).mode & 0o777).toBe(0o755);
       const job = next.services!.db.select().from(jobsTable).where(eq(jobsTable.kind, 'system_update')).get();
       expect(job?.state).toBe('succeeded');
     });

@@ -7,8 +7,11 @@
 import { hlabsError } from '@hlabs/api';
 import { createHash } from 'node:crypto';
 import {
+  chmodSync,
   existsSync,
+  lstatSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   readlinkSync,
   renameSync,
@@ -72,6 +75,22 @@ export function readMarker(root: string): SwitchMarker | null {
 /** The new version is ready: the switch stays. */
 export function confirmSwitch(root: string): void {
   rmSync(join(root, SWITCH_MARKER), { force: true });
+}
+
+/**
+ * Lets everyone on the server read and run a version's files, as install.sh leaves them. The service's umask (0027)
+ * makes what an update unpacks private to hlabs, and then the `hlabs` command isn't found for anyone else.
+ */
+export function openVersion(root: string, version: string): void {
+  const open = (path: string) => {
+    const stat = lstatSync(path);
+    if (stat.isSymbolicLink()) return;
+    const mode = stat.mode & 0o777;
+    const wanted = mode | ((mode & 0o500) >> 3) | ((mode & 0o500) >> 6);
+    if (wanted !== mode) chmodSync(path, wanted);
+    if (stat.isDirectory()) for (const name of readdirSync(path)) open(join(path, name));
+  };
+  open(join(root, version));
 }
 
 /**
