@@ -17,5 +17,8 @@ services:
     environment:
       APP_URL: ${HLABS_URL}
       TRUSTED_PROXIES: '*'
+      # hlabs sets up no mail server, and since 2FAuth 10 a new account (the first admin too) can't be used until its
+      # email address is verified.
+      ENFORCE_EMAIL_VERIFICATION: 'false'
     volumes:
       - ${HLABS_APP_DATA}/data:/2fauth
