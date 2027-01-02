@@ -1,6 +1,6 @@
 services:
   langflow:
-    image: docker.io/langflowai/langflow:1.13.4@sha256:f5a4fbf51ad51dfcc1f93b238ef58de6578daf64342c0270ebc09c24c50cf70e
+    image: docker.io/langflowai/langflow:1.14.1@sha256:dc6cfd3439a5996644bfccc0a4ef6cc14c6a1006378a8ebb6a6b4d3353ae1f33
     # As hlabs's user in group 0, which the image's own folders (/app/data) let write.
     user: ${PUID}:0
     environment:

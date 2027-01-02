@@ -1,6 +1,6 @@
 services:
   librespeed:
-    image: lscr.io/linuxserver/librespeed:6.3.1@sha256:ad54c25a773cd7bfad5fd5dd82a4987a899edb0a9762e285c842eeb16bef4244
+    image: lscr.io/linuxserver/librespeed:6.3.3@sha256:e553495f2bc8f2e20e7b1dd2c73367e4f885a489f685e5df7244bdc4be3496ea
     environment:
       PUID: ${PUID}
       PGID: ${PGID}

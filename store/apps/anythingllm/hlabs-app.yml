@@ -1,7 +1,7 @@
 schema: 1
 id: anythingllm
 name: AnythingLLM
-version: '1.20.0'
+version: '1.21.0'
 revision: 1
 tagline: Chat with your documents using AI
 description: |

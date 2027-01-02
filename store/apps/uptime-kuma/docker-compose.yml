@@ -1,5 +1,5 @@
 services:
   uptime-kuma:
-    image: louislam/uptime-kuma:2.5.12@sha256:8e4b6bef96417ec98a35dc103c99cc64fc229a01e584e56d95d9004d2003c02a
+    image: louislam/uptime-kuma:2.5.14@sha256:fd09f16a2ba7e7f46e41938c3bdd3c9be29838b5123f9c5699658316d6a96e8a
     volumes:
       - ${HLABS_APP_DATA}/data:/app/data

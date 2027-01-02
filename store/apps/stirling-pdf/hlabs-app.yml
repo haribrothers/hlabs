@@ -1,7 +1,7 @@
 schema: 1
 id: stirling-pdf
 name: Stirling-PDF
-version: '3.5.0'
+version: '3.6.3'
 revision: 1
 tagline: Merge, split, convert and sign PDFs in your browser
 description: |

@@ -1,7 +1,7 @@
 schema: 1
 id: vikunja
 name: Vikunja
-version: '2.8.0'
+version: '2.9.1'
 revision: 1
 tagline: To-do lists and projects for the whole family
 description: |
