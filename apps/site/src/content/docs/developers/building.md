@@ -10,7 +10,7 @@ pnpm build:tray                  # this version (0.0.0)
 pnpm build:tray --version 0.0.1  # a version of your choice
 ```
 
-It builds the dashboard and hlabsd, puts them together with a Node.js runtime, Caddy, docker compose, restic and cloudflared (the connector for public apps) into the app, and builds the menu-bar app around them. The result is `apps/tray/src-tauri/target/release/bundle/macos/hlabs.app`; copy it to Applications and open it. The app isn't signed with an Apple certificate yet, so the first time macOS may ask you to confirm you want to open it.
+It builds the dashboard and hlabsd, puts them together with a Node.js runtime, Caddy, docker compose, restic and cloudflared (the connector for public apps) into the app, and builds the menu-bar app around them. The result is `apps/tray/src-tauri/target/release/bundle/macos/hlabs.app`; copy it to Applications and open it. Without an Apple certificate, the build signs the app with a signature that needs no account (Tauri's `-` identity) and stops if that signature isn't valid. macOS opens a build you made yourself; one downloaded with a browser needs **Open Anyway** in System Settings › Privacy & Security the first time.
 
 Add `--dmg` for the disk image as well: `dist/hlabs-<version>-mac-arm64.dmg` (`-x64` on an Intel Mac). Building it opens a Finder window for a moment, and the first time macOS asks whether your terminal may control Finder. The window's background is `apps/tray/dmg/background.html`; after changing it, run `node apps/tray/dmg/render.mjs` and commit the PNGs and the TIFF. `preview-light.png` and `preview-dark.png` show the layout with pretend icons.
 

@@ -1,5 +1,6 @@
-// `pnpm build:tray`: the unsigned hlabs.app with hlabsd inside (D-113). For the signed test update (phase 4, Done
-// when #2) it can also build a version as an update, the way a release will be served (D-117, D-118):
+// `pnpm build:tray`: hlabs.app with hlabsd inside (D-113), signed with the Apple certificate or, without one, with a
+// signature that needs no account (D-195). For the signed test update (phase 4, Done when #2) it can also build a
+// version as an update, the way a release will be served (D-117, D-118):
 //
 //   pnpm build:tray --version 0.0.1                          the version to install and run
 //   pnpm build:tray --version 0.0.2 --update                 a signed update: dist/updates/latest.json + its archive
@@ -25,11 +26,13 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  rmdirSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { macSigningIdentity } from './release-lib.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const tray = join(root, 'apps/tray');
@@ -58,6 +61,8 @@ const env: NodeJS.ProcessEnv = {
 };
 // An empty secret in CI is no key.
 if (!env.TAURI_SIGNING_PRIVATE_KEY) delete env.TAURI_SIGNING_PRIVATE_KEY;
+const identity = process.platform === 'darwin' ? macSigningIdentity(env) : undefined;
+if (identity) env.APPLE_SIGNING_IDENTITY = identity;
 const updaterArtifacts = update || (release && Boolean(env.TAURI_SIGNING_PRIVATE_KEY));
 if (release) env.TAURI_SIGNING_PRIVATE_KEY_PASSWORD ??= '';
 if (update) {
@@ -88,7 +93,11 @@ run(
     // be signed with the hlabs key.
     JSON.stringify({
       version,
-      bundle: { createUpdaterArtifacts: updaterArtifacts },
+      bundle: {
+        createUpdaterArtifacts: updaterArtifacts,
+        // The hardened runtime is for Apple's check; without an account it would only restrict the app.
+        ...(identity === '-' ? { macOS: { hardenedRuntime: false } } : {}),
+      },
       ...(release ? {} : { plugins: { updater: { dangerousInsecureTransportProtocol: true } } }),
     }),
     '--bundles',
@@ -116,6 +125,9 @@ if (linux) {
   process.exit(0);
 }
 const bundleDir = join(tray, 'src-tauri/target/release/bundle/macos');
+/** macOS calls a download "damaged", with no Open Anyway, unless the whole app is validly signed (D-195). */
+const checkSignature = (app: string) => run('codesign', ['--verify', '--deep', '--strict', '--verbose=1', app]);
+checkSignature(join(bundleDir, 'hlabs.app'));
 say(`hlabs.app: ${join(bundleDir, 'hlabs.app')}`);
 if (flag('--dmg')) {
   // Tauri names it hlabs_<v>_aarch64.dmg; releases use hlabs-<v>-mac-arm64.dmg (US-INST-03).
@@ -125,12 +137,24 @@ if (flag('--dmg')) {
   const dmg = join(root, 'dist', `hlabs-${version}-mac-${process.arch === 'arm64' ? 'arm64' : 'x64'}.dmg`);
   mkdirSync(join(root, 'dist'), { recursive: true });
   copyFileSync(join(dmgDir, built), dmg);
+  const volume = mkdtempSync(join(tmpdir(), 'hlabs-dmg-'));
+  run('hdiutil', ['attach', dmg, '-readonly', '-nobrowse', '-noautoopen', '-quiet', '-mountpoint', volume]);
+  try {
+    checkSignature(join(volume, 'hlabs.app'));
+  } finally {
+    run('hdiutil', ['detach', volume, '-force', '-quiet']);
+  }
+  rmdirSync(volume);
   say(`Disk image: ${dmg}`);
 }
 if (release && updaterArtifacts) {
   // The update the Tauri updater downloads (release.yml signs it again with the others).
   const archive = join(root, 'dist', `hlabs-${version}-mac-${process.arch === 'arm64' ? 'arm64' : 'x64'}.app.tar.gz`);
-  copyFileSync(join(tray, 'src-tauri/target/release/bundle/macos/hlabs.app.tar.gz'), archive);
+  copyFileSync(join(bundleDir, 'hlabs.app.tar.gz'), archive);
+  const unpacked = mkdtempSync(join(tmpdir(), 'hlabs-archive-'));
+  run('tar', ['-xzf', archive, '-C', unpacked]);
+  checkSignature(join(unpacked, 'hlabs.app'));
+  rmSync(unpacked, { recursive: true, force: true });
   say(`Update archive: ${archive}`);
 }
 if (!update) process.exit(0);

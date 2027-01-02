@@ -69,6 +69,7 @@ This module gets hlabs onto a computer and keeps it running: the macOS `.dmg` an
 
 **Implementation notes**
 - Build: Tauri bundler `dmg` target with a custom background and window layout; bundled binaries from 02 §2.2 inside `hlabs.app/Contents/Resources/bin`.
+- Until the Developer ID exists, the app is signed without an account and macOS asks for Open Anyway (D-195).
 - UI: static artwork only; no in-app screen.
 - Edge cases: user runs hlabs straight from the mounted image (see US-INST-04).
 

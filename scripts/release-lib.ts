@@ -71,6 +71,17 @@ export function checksums(files: Array<{ file: string; sha256: string }>): strin
   );
 }
 
+/**
+ * Who signs the Mac app (D-195): the Apple certificate when there is one, otherwise `-`, a signature without an
+ * account. Without either, Apple silicon keeps only the linker's signature, which doesn't cover the app's files, and
+ * macOS says a downloaded hlabs "is damaged" and offers no Open Anyway.
+ */
+export function macSigningIdentity(env: Record<string, string | undefined>): string | undefined {
+  if (env.APPLE_SIGNING_IDENTITY) return env.APPLE_SIGNING_IDENTITY;
+  // Tauri reads the identity from the certificate.
+  return env.APPLE_CERTIFICATE ? undefined : '-';
+}
+
 /** The release's text: the notes, then what's in it and what isn't signed yet. */
 export function releaseText(input: { version: string; notes: string; signed: boolean; macSigned: boolean }): string {
   const lines = [input.notes.trim(), '', '---', ''];
@@ -85,7 +96,7 @@ export function releaseText(input: { version: string; notes: string; signed: boo
     );
   if (!input.macSigned) {
     lines.push(
-      '**The Mac builds aren’t signed by Apple yet:** macOS will ask before opening hlabs (System Settings › Privacy & Security › Open Anyway).',
+      '**The Mac builds aren’t signed by Apple yet:** the first time you open hlabs, macOS stops it. Choose Done, then System Settings › Privacy & Security › Open Anyway.',
     );
   }
   return lines.join('\n') + '\n';
