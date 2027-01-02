@@ -1,6 +1,6 @@
 // App settings › Configuration and Permissions for real (US-APP-13…18, serial project): a tiny test app
 // (fixtures/settings-demo) is offered by the e2e store, installed, and uninstalled with its data afterwards.
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Page } from './serial';
 import { cpSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { E2E_STORE_DIR, MAIN_URL } from './instances';

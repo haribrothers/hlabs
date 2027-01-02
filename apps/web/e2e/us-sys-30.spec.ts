@@ -1,6 +1,6 @@
 // US-SYS-30 · Opt in to beta updates (main instance, serial: the channel is everyone's): the Switch sets the channel
 // and Settings › Updates says "Beta" next to the version; turning it off puts it back. Checks go to a closed port.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './serial';
 
 test('US-SYS-30 Beta updates switches the channel, and Updates says Beta', async ({ page, isMobile }) => {
   test.skip(isMobile, 'one run is enough: the channel is shared');

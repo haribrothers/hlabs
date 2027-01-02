@@ -1,7 +1,7 @@
 // US-SYS-13 · Free space from unused app images (main instance, admin). The engine is shared with a dev instance and
 // other projects, so the spec never removes a real image: the daemon's pretend list (`/dev/fake-images`, D-168)
 // stands in for what's reclaimable, and freeing only empties that list.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './serial';
 import { MAIN_URL } from './instances';
 
 test.afterEach(async ({ request }) => {

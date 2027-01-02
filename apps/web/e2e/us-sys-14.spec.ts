@@ -1,6 +1,6 @@
 // US-SYS-14 · Empty everyone's trash (main instance, admin): Trash shows its size; "Empty now" asks "Empty trash for
 // everyone?", deletes it for good and says how much it freed; then it's disabled. Only this instance's own data.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './serial';
 import { MAIN_URL } from './instances';
 
 test("US-SYS-14 Empty now deletes everyone's trash after confirming", async ({ page, request }) => {

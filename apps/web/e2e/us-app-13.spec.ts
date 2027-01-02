@@ -1,6 +1,6 @@
 // US-APP-13 · Edit environment variables, for real (serial): the manifest's settings with their controls, a variable
 // added and saved, a bad name refused inline; still there after a reload.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './serial';
 import { ID, installAndOpen, savedToast, useSettingsDemo } from './app-settings';
 
 useSettingsDemo();
