@@ -5,5 +5,8 @@ services:
       PUID: ${PUID}
       PGID: ${PGID}
       BASE_URL: ${HLABS_URL}
+      # Notifications may go to a service at home (ntfy, Gotify), which 0.71 refuses by default. Only notifications:
+      # watching pages at private addresses stays off.
+      ALLOW_NOTIFICATION_DESTINATION_IANA_PRIVATE: 'true'
     volumes:
       - ${HLABS_APP_DATA}/datastore:/datastore
