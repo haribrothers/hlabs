@@ -2,7 +2,7 @@
 // test app (fixtures/crash-demo) is installed; its container is stopped behind hlabs's back, as a crash that Docker
 // doesn't fix. Within a minute the app is in error, the admin sees "Crash demo stopped working" and its tile says so.
 // The app is uninstalled with its data afterwards.
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Page } from './serial';
 import { execFileSync } from 'node:child_process';
 import { cpSync, rmSync } from 'node:fs';
 import { join } from 'node:path';

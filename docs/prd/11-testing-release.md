@@ -15,6 +15,7 @@
 Rules:
 - Every story gets at least one automated test named with its id, unless the story says it's manual.
 - Adapters for external systems (engine, Caddy, Tailscale, restic, mDNS, keychain, mounts) sit behind interfaces in `apps/daemon/src/platform` or the relevant folder, with fakes in tests. Only the e2e and store-matrix suites touch real Docker.
+- E2E specs that run real containers (the serial project) import `test` from `apps/web/e2e/serial.ts`, not from `@playwright/test`: on Linux, Docker's network changes make Chromium drop what's loading (`ERR_NETWORK_CHANGED`) and the page stays blank, so its `page.goto` and `page.reload` load again after that error, and only that one.
 - Tests never reach the internet except the store matrix (image pulls), which uses a pull-through cache.
 
 ## CI (GitHub Actions)

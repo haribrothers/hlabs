@@ -1,6 +1,6 @@
 // US-APP-16 · Save configuration and restart, for real (serial): Save waits for a change, Cancel puts it back, leaving
 // with changes asks "Discard changes?", and saving restarts the app ("Saved. <App> restarted.").
-import { expect, test } from '@playwright/test';
+import { expect, test } from './serial';
 import { appState, installAndOpen, savedToast, useSettingsDemo } from './app-settings';
 
 useSettingsDemo();

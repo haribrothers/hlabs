@@ -2,7 +2,7 @@
 // app goes into the e2e instance's copy of the store (fixtures/rollback-demo): 1.0.0 is installed, then 1.1.0, which
 // listens on the wrong port and never passes its health check, is offered and Update is pressed. hlabs goes back to
 // 1.0.0, which answers again, and the app's page says so. The app is uninstalled with its data afterwards.
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Page } from './serial';
 import { cpSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { E2E_STORE_DIR, MAIN_URL } from './instances';

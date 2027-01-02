@@ -1,7 +1,7 @@
 // US-APP-12 · Uninstall runs and cleans up (main instance, admin, real engine). Gitea really installs, then is
 // uninstalled from App settings keeping its data: Home shows it going, then it's gone, and a toast says so. Runs in
 // the serial project; Gitea is used by no other spec there, since their files run side by side.
-import { expect, test, type APIRequestContext } from '@playwright/test';
+import { expect, test, type APIRequestContext } from './serial';
 import { MAIN_URL } from './instances';
 
 const ID = 'gitea';
