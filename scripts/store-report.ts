@@ -1,6 +1,6 @@
 // After the store matrix (US-STORE-26): the install rate and what failed in the run's summary, and with --issues
-// (the nightly run) an issue for each failing app, or a comment on the one already open for it. Exits 1 when any
-// planned app didn't pass.
+// (the nightly run) an issue for each failing app, or a comment on the one already open for it, and closes the issues
+// of the apps that passed. Exits 1 when any planned app didn't pass.
 //
 //   node scripts/store-report.ts --planned '["immich",…]' --results <results JSON, or a folder of them> [--issues]
 import { execFileSync } from 'node:child_process';
@@ -29,7 +29,7 @@ const r = report(planned, results);
 process.stdout.write(`${r.markdown}\n`);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${r.markdown}\n`);
 
-if (process.argv.includes('--issues') && r.failed.length) {
+if (process.argv.includes('--issues')) {
   const gh = (args: string[]) => execFileSync('gh', args, { encoding: 'utf8' });
   const api: IssueApi = {
     listOpen: (label) =>
@@ -50,9 +50,10 @@ if (process.argv.includes('--issues') && r.failed.length) {
       gh(['issue', 'create', '--title', title, '--body', body, '--label', label]);
     },
     comment: (number, body) => void gh(['issue', 'comment', String(number), '--body', body]),
+    close: (number, comment) => void gh(['issue', 'close', String(number), '--comment', comment]),
   };
   const run = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`;
-  for (const line of fileIssues(r.failed, api, new Date().toISOString().slice(0, 10), run)) {
+  for (const line of fileIssues(r, api, new Date().toISOString().slice(0, 10), run)) {
     process.stdout.write(`issue: ${line}\n`);
   }
 }

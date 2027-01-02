@@ -446,7 +446,8 @@ The App Store is where people find self-hosted apps, see what each one needs and
 
 **Acceptance criteria**
 - **Given** a pull request that changes `store/apps/<id>/`, **then** the matrix installs those apps plus the smoke set (D-071); changes to the install path (daemon, app-manifest) run the smoke set and a sample of 10 apps that changes daily.
-- **Given** the nightly run, **then** every app installs, split across runners, and a failing app opens (or updates) an issue naming it; the install rate across the store (≥ 98 %, 00) is in the run's summary.
+- **Given** the nightly run, **then** every app installs, split across runners, and a failing app opens (or updates) an issue naming it, which closes when a later nightly run passes the app; the install rate across the store (≥ 98 %, 00) is in the run's summary.
+- **Given** a failure that isn't the app's own, **then** no app is blamed for it: a registry that is busy or out of reach is tried again for about 15 minutes, and that, or a runner that stopped before reporting, gets one issue naming the apps it hit; what holds port 53 on the runner fails no app (D-194).
 
 **Implementation notes**
 - `scripts/store-matrix.ts` takes app ids; `.github/workflows/store.yml` computes them from the diff and shards the nightly run.
