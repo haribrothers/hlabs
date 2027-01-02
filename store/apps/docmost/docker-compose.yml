@@ -1,6 +1,6 @@
 services:
   docmost:
-    image: docker.io/docmost/docmost:0.98.0@sha256:c3bdc84767de0fc9431763523636ddfd783c35c25ef7d4a3c95c064628e78d7a
+    image: docker.io/docmost/docmost:0.99.0@sha256:5163358dfee6f25dbd87e98029b114d2d6d381bad3fe1f01283a27cebfded997
     environment:
       APP_URL: ${HLABS_URL}
       APP_SECRET: ${APP_SECRET}

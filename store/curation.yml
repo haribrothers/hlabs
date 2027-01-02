@@ -113,3 +113,7 @@ rank:
 hold:
   # Publishes only a latest tag: pinned by digest and bumped by hand.
   - excalidraw
+  # Stays on 2.x, bumped by hand: 3.0 removes nodes, and published workflows that use them stop without n8n failing
+  # to start, so hlabs wouldn't roll the update back. Only 2.x has the report that lists them (Settings > Migration
+  # Report).
+  - n8n

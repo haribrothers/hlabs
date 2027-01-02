@@ -1,12 +1,19 @@
 schema: 1
 id: immich
 name: Immich
-version: '3.4.2'
+version: '4.0.1'
 revision: 1
 tagline: Back up every photo from your phone
 description: |
   Self-hosted photo and video backup with albums, sharing, faces and search. The phone apps back up
   your camera roll automatically.
+releaseNotes: |
+  What changes in 4.0.1:
+
+  - **Update the phone app too.** Immich 4 doesn't work with version 2 of the app.
+  - Fixes a critical security problem with uploaded files.
+  - Smart search and face recognition download new models the first time they run.
+  - New: sign in with a passkey, HDR previews, and notifications through Apprise.
 category: photos
 developer: { name: Immich, url: https://immich.app }
 source: https://github.com/immich-app/immich

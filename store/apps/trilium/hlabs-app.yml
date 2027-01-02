@@ -1,12 +1,19 @@
 schema: 1
 id: trilium
 name: Trilium Notes
-version: '0.107.0'
+version: '0.109.1'
 revision: 1
 tagline: Build your own knowledge base of linked notes
 description: |
   Organise notes in a tree, link them together, and add pictures, code, tables and diagrams. Notes can
   be encrypted and kept in sync with the desktop app. The first visit asks you to set a password.
+releaseNotes: |
+  What changes in 0.109.1:
+
+  - **Update the desktop and phone apps too.** They only sync with a server on the same version.
+  - **You can't go back to an older version** without restoring a backup: the first start converts the database.
+  - Everyone signs in again. If you use two-factor codes, remove them and set them up again.
+  - Notes labelled `#reminder` or `#due` with a date now show reminders.
 category: productivity
 developer: { name: TriliumNext, url: https://triliumnotes.org }
 source: https://github.com/TriliumNext/Trilium

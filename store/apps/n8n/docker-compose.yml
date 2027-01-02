@@ -2,7 +2,7 @@
 # image: N8N_USER_FOLDER says where its .n8n folder is, and its cache gets a folder of its own.
 services:
   n8n:
-    image: docker.io/n8nio/n8n:2.49.8@sha256:9a83f64039070a846723cdf7d95b85db9ad1e6fadb38cad1ca12eceb04e04f33
+    image: docker.io/n8nio/n8n:2.50.24@sha256:ea2b05764aefbda3fbe9cea360bb621c4b0b4c2db94e25df838580e4eaa45aae
     user: ${PUID}:${PGID}
     environment:
       N8N_HOST: ${HLABS_HOSTNAME}
