@@ -974,7 +974,13 @@ export async function boot(bootDeps: BootDeps): Promise<Services | null> {
   // The update is over either way: the next start is an ordinary one (US-STATE-01).
   if (updateMarker) clearUpdateMarker(config.paths.dataDir);
   // Headless: this version is ready, so its switch stays (the start check won't switch back, US-SYS-23).
-  if (config.headless) confirmHeadlessSwitch(config.installRoot, config.version);
+  if (config.headless) {
+    try {
+      confirmHeadlessSwitch(config.installRoot, config.version);
+    } catch (err) {
+      logger.warn({ err }, "couldn't finish the switch to this version");
+    }
+  }
   bus.emit('system.status', { state: 'ready' });
   logger.info({ version: config.version, port: config.port }, 'hlabsd is ready');
   return services;

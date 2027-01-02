@@ -10,7 +10,7 @@ import { ulid } from '@hlabs/shared';
 import { and, eq, inArray } from 'drizzle-orm';
 import type { EventBus } from '../events/bus';
 import type { JobRunner } from '../jobs/runner';
-import { applyHeadless, confirmSwitch, headlessPlatform, readMarker, type HeadlessHost } from './headless';
+import { applyHeadless, confirmSwitch, headlessPlatform, openVersion, readMarker, type HeadlessHost } from './headless';
 import type { NotificationService } from '../notifications/service';
 import type { HlabsUpdates } from './service';
 import type { UpdateSource } from './source';
@@ -140,9 +140,14 @@ export function reportFailedUpdate(
   });
 }
 
-/** Headless: the new version is ready, so its switch stays (the start check won't switch back). */
+/**
+ * Headless: the new version is ready, so its switch stays (the start check won't switch back). It opens its own files
+ * here rather than when they're unpacked: the version that unpacks them is the old one, which may not.
+ */
 export function confirmHeadlessSwitch(root: string, version: string): void {
-  if (readMarker(root)?.to === version) confirmSwitch(root);
+  if (readMarker(root)?.to !== version) return;
+  confirmSwitch(root);
+  openVersion(root, version);
 }
 
 /** Whether an update is under way: then a stopping daemon tells every page it's updating (US-STATE-01). */
